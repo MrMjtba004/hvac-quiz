@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار التكييف والتبريد الشامل (CH1 - CH7)</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f2f5f8;
+  --card:#fff;
+  --text:#172b3a;
+  --muted:#536777;
+  --line:#d7e0e7;
+  --green:#167447;
+  --greenbg:#e5f5ec;
+  --red:#c5221f;
+  --redbg:#fce8e6;
+  --blue:#145b83;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.8}
+main{max-width:920px;margin:auto;padding:22px 15px 50px}
+h1{font-size:1.55rem;margin:0 0 6px;color:var(--blue)}
+.intro{color:var(--muted);margin:0 0 18px}
+
+.score-board{
+  position:sticky;
+  top:10px;
+  z-index:100;
+  background:var(--card);
+  border:2px solid var(--blue);
+  border-radius:12px;
+  padding:12px 20px;
+  margin-bottom:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.08);
+}
+.score-text{font-size:1.1rem;font-weight:bold;color:var(--blue)}
+.reset-btn{
+  background:var(--blue);
+  color:#fff;
+  border:none;
+  padding:8px 16px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+  font-family:inherit;
+  transition:background .2s;
+}
+.reset-btn:hover{background:#0e4361}
+
+.shuffle-btn{
+  background:#2b7a5b;
+  color:#fff;
+  border:none;
+  padding:8px 16px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+  font-family:inherit;
+  transition:background .2s;
+}
+.shuffle-btn:hover{background:#1f5c44}
+.shuffle-toggle{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:0.9rem;
+  font-weight:bold;
+  color:var(--text);
+  cursor:pointer;
+  user-select:none;
+  background:#eef3f7;
+  padding:6px 12px;
+  border-radius:8px;
+  border:1px solid var(--line);
+}
+.shuffle-toggle input{
+  width:16px;
+  height:16px;
+  cursor:pointer;
+}
+.controls-group{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+
+.chapter-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:18px;
+}
+.tab-btn{
+  background:var(--card);
+  color:var(--blue);
+  border:1px solid var(--blue);
+  padding:6px 12px;
+  border-radius:8px;
+  cursor:pointer;
+  font-family:inherit;
+  font-size:0.9rem;
+  font-weight:bold;
+  transition:all .2s;
+}
+.tab-btn.active, .tab-btn:hover{
+  background:var(--blue);
+  color:#fff;
+}
+
+.question{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:17px;
+  margin:15px 0;
+  box-shadow:0 2px 8px #142b3a0a;
+}
+.qhead{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  font-weight:bold;
+  color:var(--blue);
+  margin-bottom:8px;
+  font-size:0.95rem;
+}
+.ch-badge{
+  background:#e6f0f7;
+  color:var(--blue);
+  padding:2px 8px;
+  border-radius:6px;
+  font-size:0.8rem;
+}
+.status-badge{
+  font-size:0.85rem;
+  padding:2px 10px;
+  border-radius:12px;
+  display:none;
+}
+.status-badge.correct{display:inline-block;background:var(--greenbg);color:var(--green)}
+.status-badge.wrong{display:inline-block;background:var(--redbg);color:var(--red)}
+
+.english{direction:ltr;text-align:left;font-weight:bold;font-size:1.04rem}
+.arabic{font-weight:bold;margin:3px 0 12px}
+.options{display:grid;gap:8px}
+
+.option{
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:10px 14px;
+  background:#fff;
+  cursor:pointer;
+  transition:all 0.2s ease;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+}
+.option:hover{border-color:var(--blue);background:#f8fafc}
+.opt-en{direction:ltr;text-align:left;color:#243b4b}
+.opt-ar{color:#465d6b}
+
+.option.correct{
+  border:2px solid var(--green) !important;
+  background:var(--greenbg) !important;
+}
+.option.wrong{
+  border:2px solid var(--red) !important;
+  background:var(--redbg) !important;
+}
+
+.mark{
+  display:inline-block;
+  font-weight:bold;
+  font-size:.9rem;
+  margin-top:4px;
+}
+.mark.correct-mark{color:var(--green)}
+.mark.wrong-mark{color:var(--red)}
+
+.note{
+  border-top:1px dashed var(--line);
+  margin-top:12px;
+  padding-top:8px;
+  color:var(--muted);
+  font-size:.94rem;
+  display:none;
+}
+
+@media print{
+  .score-board, .chapter-tabs{display:none}
+  body{background:#fff}
+  .question{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>اختبار التكييف والتبريد الشامل (MCQ3-2027) – <span id="total-count">0</span> سؤالاً</h1>
+  <p class="intro">اختر إجابتك لكل سؤال. تظهر الإجابة الصحيحة باللون الأخضر والخاطئة باللون الأحمر، ويمكنك تصفية الأسئلة حسب الفصل أو إعادة الاختبار في أي وقت.</p>
+
+  <div class="score-board">
+    <div class="score-text">النتيجة: <span id="score">0</span> / <span id="score-total">0</span></div>
+    <div class="controls-group">
+      <label class="shuffle-toggle">
+        <input type="checkbox" id="shuffle-checkbox" onchange="toggleShuffle()">
+        ترتيب عشوائي (تشغيل/إيقاف)
+      </label>
+      <button class="shuffle-btn" onclick="shuffleNow()">خلط الآن 🔀</button>
+      <button class="reset-btn" onclick="resetQuiz()">إعادة الاختبار ↺</button>
+    </div>
+  </div>
+
+  <div class="chapter-tabs" id="chapter-tabs">
+    <button class="tab-btn active" onclick="filterChapter('ALL', this)">الكل</button>
+    <button class="tab-btn" onclick="filterChapter('CH1', this)">CH1: Cooling & Heating Load</button>
+    <button class="tab-btn" onclick="filterChapter('CH2', this)">CH2: Ducts Design</button>
+    <button class="tab-btn" onclick="filterChapter('CH3', this)">CH3: Fans</button>
+    <button class="tab-btn" onclick="filterChapter('CH4', this)">CH4: Water Piping</button>
+    <button class="tab-btn" onclick="filterChapter('CH5', this)">CH5: Pumps</button>
+    <button class="tab-btn" onclick="filterChapter('CH6+7', this)">CH6+7: Foods & Cold Store</button>
+  </div>
+
+  <div id="quiz-container"></div>
+</main>
+
+<script>
+const quizData = [
+  // ================= CH1: Cooling And Heating Load (36 Questions) =================
+  {
+    id: 1, ch: "CH1",
+    en: "When the outside air is introduced for ventilation purposes, there is a:",
+    ar: "عند إدخال الهواء الخارجي لأغراض التهوية، يحدث:",
+    options: [
+      { en: "sensible heat gain", ar: "كسب حرارة محسوسة" },
+      { en: "latent heat gain", ar: "كسب حرارة كامنة" },
+      { en: "sensible heat gain as well as latent heat gain", ar: "كسب حرارة محسوسة وكامنة معاً" },
+      { en: "none of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "هواء التهوية الخارجي يؤثر على درجة الحرارة (محسوسة) والرطوبة (كامنة)."
+  },
+  {
+    id: 2, ch: "CH1",
+    en: "The overall heat transfer coefficient for single layered wall (Fig.1) can be calculated as:",
+    ar: "يمكن حساب معامل انتقال الحرارة الكلي لجدار أحادي الطبقة بالصيغة:",
+    options: [
+      { en: "Uo = 1 / (1/ho + Δx/k + 1/hi)", ar: "Uo = 1 / (1/ho + Δx/k + 1/hi)" },
+      { en: "Uo = 1/ho + Δx/k + 1/hi", ar: "Uo = 1/ho + Δx/k + 1/hi" },
+      { en: "1/ho + 1/hi", ar: "1/ho + 1/hi" },
+      { en: "none of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "معامل انتقال الحرارة الكلي U هو مقلوب مجموع المقاومات الحرارية."
+  },
+  {
+    id: 3, ch: "CH1",
+    en: "The outdoor heat transfer coefficient for summer is:",
+    ar: "معامل انتقال الحرارة الخارجي في فصل الصيف يساوي:",
+    options: [
+      { en: "17 W/m².K", ar: "17 W/m².K" },
+      { en: "29.7 W/m².K", ar: "29.7 W/m².K" },
+      { en: "8.3 W/m².K", ar: "8.3 W/m².K" },
+      { en: "none of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "في الصيف ho = 17 W/m².K، وفي الشتاء عادة 29.7 أو أعلى بسبب سرعة الرياح."
+  },
+  {
+    id: 4, ch: "CH1",
+    en: "If Rs=517 W/m², Rm=511 W/m², Δtem=12.8°C, Δtes=8.9°C, the equivalent temperature difference (Δte) for outer walls and medium color is:",
+    ar: "احسب فرق درجة الحرارة المكافئ (Δte) للجدران الخارجية ذات اللون المتوسط:",
+    options: [
+      { en: "11.9°C", ar: "11.9°C" },
+      { en: "12.08°C", ar: "12.08°C" },
+      { en: "10.09°C", ar: "10.09°C" },
+      { en: "none of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "بالتعويض في Δte = 0.78*(517/511)*12.8 + (1-0.78)*(517/511)*8.9 ≈ 12.08°C."
+  },
+  {
+    id: 5, ch: "CH1",
+    en: "Which of the following statements are TRUE?",
+    ar: "أي من العبارات التالية صحيحة؟",
+    options: [
+      { en: "Ventilation is required for supply of oxygen for breathing only", ar: "التهوية مطلوبة لتوفير الأكسجين للتنفس فقط" },
+      { en: "Ventilation is uncontrolled, while infiltration is controlled", ar: "التهوية غير متحكم بها بينما التسرب متحكم به" },
+      { en: "Ventilation requirement depends on occupancy and also on activity level", ar: "متطلبات التهوية تعتمد على عدد الشاغلين ومستوى النشاط" },
+      { en: "All of the above", ar: "جميع ما سبق" }
+    ],
+    answer: 2,
+    note: "التهوية عملية متحكم بها وتعتمد على الإشغال ونوع النشاط."
+  },
+  {
+    id: 6, ch: "CH1",
+    en: "Which of the following statements are TRUE?",
+    ar: "أي من العبارات التالية صحيحة بخصوص التسرب (Infiltration)؟",
+    options: [
+      { en: "Infiltration load is a part of the building load", ar: "حمل التسرب هو جزء من حمل المبنى" },
+      { en: "Infiltration load is not a part of the building load", ar: "حمل التسرب ليس جزءاً من حمل المبنى" },
+      { en: "Infiltration rate increases as the pressure difference across the building decreases", ar: "يزداد التسرب كلما قل فرق الضغط" },
+      { en: "Infiltration rate is uncontrollable", ar: "معدل التسرب غير متحكم به" }
+    ],
+    answer: 0,
+    note: "حمل التسرب يُعد جزءاً أساسياً من الحمل الحراري للمبنى."
+  },
+  {
+    id: 7, ch: "CH1",
+    en: "Latent heat load contributed by infiltration is:",
+    ar: "الحمل الحراري الكامن الناتج عن التسرب يُحسب من القانون:",
+    options: [
+      { en: "QL = 1.21 V̇ (Tout - Tin)", ar: "QL = 1.21 V̇ (Tout - Tin)" },
+      { en: "QL = 3000 V̇ (gout - gin)", ar: "QL = 3000 V̇ (gout - gin)" },
+      { en: "Qs = 1.2 V̇ (ho - hi)", ar: "Qs = 1.2 V̇ (ho - hi)" },
+      { en: "QL = mcp (Tout - Tin)", ar: "QL = mcp (Tout - Tin)" }
+    ],
+    answer: 1,
+    note: "الحمل الكامن يعتمد على فرق المحتوى الرطوبي (gout - gin)."
+  },
+  {
+    id: 8, ch: "CH1",
+    en: "Sensible heat load contributed by Solar and Transmission Gain Roofs (Unexposed Roof and Unconditioned Space) is:",
+    ar: "الحمل الحراري المحسوس للسقف غير المعرض للشمس (فضاء غير مكيف):",
+    options: [
+      { en: "Qs = U × AR × (ΔTe)", ar: "Qs = U × AR × (ΔTe)" },
+      { en: "Qs = U × AR × (Tout - Tin - 9)", ar: "Qs = U × AR × (Tout - Tin - 9)" },
+      { en: "Qs = SolHG × Ag × F", ar: "Qs = SolHG × Ag × F" },
+      { en: "Qs = U × AR × (Tout - Tin + 15)", ar: "Qs = U × AR × (Tout - Tin + 15)" }
+    ],
+    answer: 3,
+    note: "للسقف غير المعرض للشمس أسفل فضاء غير مكيف يضاف +15 لفرق الحرارة."
+  },
+  {
+    id: 9, ch: "CH1",
+    en: "The thermal resistance for 240 mm common brick for outdoor wall in summer (k = 0.727 W/m.K):",
+    ar: "المقاومة الحرارية لطابوق بسمك 240 ملم وموصلية 0.727 W/m.K:",
+    options: [
+      { en: "0.45 m²K/W", ar: "0.45 m²K/W" },
+      { en: "0.5 m²K/W", ar: "0.5 m²K/W" },
+      { en: "0.33 m²K/W", ar: "0.33 m²K/W" },
+      { en: "None of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "R = Δx / k = 0.24 / 0.727 ≈ 0.33 m²K/W."
+  },
+  {
+    id: 10, ch: "CH1",
+    en: "Cooling load calculations include:",
+    ar: "حسابات حمل التبريد تشمل:",
+    options: [
+      { en: "Sensible heat loads", ar: "الأحمال الحرارية المحسوسة" },
+      { en: "Latent heat loads", ar: "الأحمال الحرارية الكامنة" },
+      { en: "Both a and b", ar: "كلاهما (a و b)" },
+      { en: "None of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "حمل التبريد الكلي هو مجموع الحمل المحسوس والحمل الكامن."
+  },
+  {
+    id: 11, ch: "CH1",
+    en: "Room sensible heat factor (RSHF) is:",
+    ar: "معامل الحرارة المحسوسة للغرفة (RSHF) يساوي:",
+    options: [
+      { en: "RSHL/RLHL", ar: "RSHL/RLHL" },
+      { en: "RLHL/(RSHL+RLHL)", ar: "RLHL/(RSHL+RLHL)" },
+      { en: "RSHL/(RSHL+RLHL)", ar: "RSHL/(RSHL+RLHL)" },
+      { en: "None of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "RSHF هو نسبة الحمل المحسوس للغرفة إلى الحمل الكلي (المحسوس + الكامن)."
+  },
+  {
+    id: 12, ch: "CH1",
+    en: "Outside design conditions are:",
+    ar: "ظروف التصميم الخارجية تكون:",
+    options: [
+      { en: "Constant", ar: "ثابتة" },
+      { en: "Variable", ar: "متغيرة" },
+      { en: "Can't say", ar: "لا يمكن التحديد" },
+      { en: "None of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "الظروف الخارجية تتغير على مدار اليوم والفصول."
+  },
+  {
+    id: 13, ch: "CH1",
+    en: "Meaning of cooling load calculations is to find the:",
+    ar: "الغرض من حسابات حمل التبريد هو إيجاد:",
+    options: [
+      { en: "Heating capacity of the air conditioning equipment", ar: "سعة التدفئة لمعدات التكييف" },
+      { en: "Cooling capacity of the air conditioning equipment", ar: "سعة التبريد لمعدات التكييف" },
+      { en: "Both (a) & (b)", ar: "كلاهما (a و b)" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "لتحديد السعة التبريدية المطلوبة لأجهزة التكييف."
+  },
+  {
+    id: 14, ch: "CH1",
+    en: "Meaning of cooling load is:",
+    ar: "معنى حمل التبريد هو:",
+    options: [
+      { en: "Thermal energy that must be removed from the interior of the building", ar: "الطاقة الحرارية التي يجب إزالتها من داخل المبنى" },
+      { en: "Thermal energy that must be supplied to the interior of the building", ar: "الطاقة الحرارية التي يجب إضافتها لداخل المبنى" },
+      { en: "Thermal energy that must be removed from the exterior of the building", ar: "الطاقة الحرارية التي يجب إزالتها من خارج المبنى" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "حمل التبريد هو الحرارة المراد سحبها/إزالتها من الحيز الداخلي."
+  },
+  {
+    id: 15, ch: "CH1",
+    en: "Meaning of heating load is:",
+    ar: "معنى حمل التدفئة هو:",
+    options: [
+      { en: "Thermal energy that must be removed from the interior of the building", ar: "الطاقة الحرارية التي يجب إزالتها من داخل المبنى" },
+      { en: "Thermal energy that must be supplied to the interior of the building", ar: "الطاقة الحرارية التي يجب إضافتها لداخل المبنى" },
+      { en: "Thermal energy that must be removed from the exterior of the building", ar: "الطاقة الحرارية التي يجب إزالتها من خارج المبنى" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "حمل التدفئة هو الطاقة الحرارية اللازم تزويد المبنى بها للحفاظ على الراحة."
+  },
+  {
+    id: 16, ch: "CH1",
+    en: "The cooling load sources include:",
+    ar: "مصادر حمل التبريد تشمل:",
+    options: [
+      { en: "The heat coming into the space from outdoors", ar: "الحرارة القادمة إلى الحيز من الخارج" },
+      { en: "The heat generated inside the space", ar: "الحرارة المتولدة داخل الحيز" },
+      { en: "The heat lost from the space", ar: "الحرارة المفقودة من الحيز" },
+      { en: "Both a and b", ar: "كلاهما (a و b)" }
+    ],
+    answer: 3,
+    note: "يشمل الكسب الحراري الخارجي والداخلي معاً."
+  },
+  {
+    id: 17, ch: "CH1",
+    en: "The heating load for the space is:",
+    ar: "حمل التدفئة للحيز هو:",
+    options: [
+      { en: "The heat lost from the inside to the outside of the space", ar: "الحرارة المفقودة من الداخل إلى الخارج" },
+      { en: "The heat gain from outside to the inside of the space", ar: "الكسب الحراري من الخارج للداخل" },
+      { en: "The heat generated inside the space", ar: "الحرارة المتولدة داخل الحيز" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "لتعويض الفقد الحراري من داخل الحيز للخارج في الشتاء."
+  },
+  {
+    id: 18, ch: "CH1",
+    en: "For cooling load the heat gain from the glass includes:",
+    ar: "في حمل التبريد، يشمل الكسب الحراري من الزجاج:",
+    options: [
+      { en: "The solar heat gain through the glass", ar: "الكسب الحراري الشمسي عبر الزجاج" },
+      { en: "The heat transmitted through glass due to temperature difference", ar: "الحرارة المنتقلة عبر الزجاج بسبب فرق درجات الحرارة" },
+      { en: "The heat transmitted from inside to the outside of the space", ar: "الحرارة المنتقلة من الداخل للخارج" },
+      { en: "Both a & b", ar: "كلاهما (a و b)" }
+    ],
+    answer: 3,
+    note: "الزجاج يسمح بمرور الإشعاع الشمسي وينقل الحرارة بالتوصيل."
+  },
+  {
+    id: 19, ch: "CH1",
+    en: "For cooling load when calculating the heat transmitted through glass we need:",
+    ar: "لحساب الحرارة المنتقلة بالتوصيل عبر الزجاج نحتاج إلى:",
+    options: [
+      { en: "Glass heat transfer coefficient", ar: "معامل انتقال الحرارة للزجاج (U)" },
+      { en: "The glass area", ar: "مساحة الزجاج (A)" },
+      { en: "The temperature difference between outside and inside of the space", ar: "فرق درجة الحرارة بين الخارج والداخل" },
+      { en: "All of above", ar: "جميع ما سبق" }
+    ],
+    answer: 3,
+    note: "القانون هو Q = U × A × ΔT."
+  },
+  {
+    id: 20, ch: "CH1",
+    en: "For cooling load when calculating the heat transmitted through wall we need:",
+    ar: "لحساب الحرارة المنتقلة عبر الجدار في حمل التبريد نحتاج إلى:",
+    options: [
+      { en: "The wall heat transfer coefficient", ar: "معامل انتقال الحرارة للجدار (U)" },
+      { en: "The wall area", ar: "مساحة الجدار (A)" },
+      { en: "The equivalent temperature difference", ar: "فرق درجة الحرارة المكافئ (Δte)" },
+      { en: "All of above", ar: "جميع ما سبق" }
+    ],
+    answer: 3,
+    note: "القانون هو Q = U × A × Δte."
+  },
+  {
+    id: 21, ch: "CH1",
+    en: "For cooling load when calculating the heat transmitted through unexposed roof and from unconditioned space the temperature difference will be:",
+    ar: "فرق درجة الحرارة للسقف غير المعرض للشمس من فضاء غير مكيف هو:",
+    options: [
+      { en: "Δte", ar: "Δte" },
+      { en: "(To - Ti - 9)", ar: "(To - Ti - 9)" },
+      { en: "(To - Ti + 15)", ar: "(To - Ti + 15)" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "نفس صيغة السؤال 8: (To - Ti + 15)."
+  },
+  {
+    id: 22, ch: "CH1",
+    en: "For cooling load calculation the heat gain from people includes:",
+    ar: "في حسابات حمل التبريد، يشمل الكسب الحراري من الأشخاص:",
+    options: [
+      { en: "Sensible heat gain", ar: "كسب حرارة محسوسة" },
+      { en: "Latent heat gain", ar: "كسب حرارة كامنة" },
+      { en: "Temperature difference", ar: "فرق درجات الحرارة" },
+      { en: "Both a & b", ar: "كلاهما (a و b)" }
+    ],
+    answer: 3,
+    note: "جسم الإنسان يطلق حرارة محسوسة (إشعاع وحمل) وكامنة (تعرق وتنفس)."
+  },
+  {
+    id: 23, ch: "CH1",
+    en: "For calculating the building thermal load the load from the infiltrated air includes:",
+    ar: "حمل الهواء المتسرب (Infiltration) يشمل:",
+    options: [
+      { en: "Sensible heat load", ar: "حمل محسوس" },
+      { en: "Latent heat load", ar: "حمل كامن" },
+      { en: "Solar heat gain", ar: "كسب شمسي" },
+      { en: "Both a & b", ar: "كلاهما (a و b)" }
+    ],
+    answer: 3,
+    note: "الهواء المتسرب يحمل حرارة محسوسة وكامنة."
+  },
+  {
+    id: 24, ch: "CH1",
+    en: "For calculating the building thermal load the load from the ventilated air includes:",
+    ar: "حمل هواء التهوية (Ventilation) يشمل:",
+    options: [
+      { en: "Sensible heat load", ar: "حمل محسوس" },
+      { en: "Latent heat load", ar: "حمل كامن" },
+      { en: "Solar heat gain", ar: "كسب شمسي" },
+      { en: "Both a & b", ar: "كلاهما (a و b)" }
+    ],
+    answer: 3,
+    note: "هواء التهوية يحمل حرارة محسوسة وكامنة."
+  },
+  {
+    id: 25, ch: "CH1",
+    en: "Which of the following statements is true?",
+    ar: "أي من العبارات التالية صحيحة بخصوص الكسب الشمسي؟",
+    options: [
+      { en: "The solar heat gain is considered as a sensible heat gain.", ar: "الكسب الشمسي يُعتبر حرارة محسوسة" },
+      { en: "The solar heat gain is considered as a latent heat gain.", ar: "الكسب الشمسي يُعتبر حرارة كامنة" },
+      { en: "Solar heat gain is considered as a sensible and latent heat gain.", ar: "يُعتبر حرارة محسوسة وكامنة" },
+      { en: "none of these.", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "الإشعاع الشمسي يرفع درجة الحرارة فقط لذا فهو حمل محسوس."
+  },
+  {
+    id: 26, ch: "CH1",
+    en: ".................... is the amount of heat that would need to be removed from a space to maintain the human comfort range within space.",
+    ar: "...... هي كمية الحرارة التي يجب إزالتها من الحيز للحفاظ على راحة الإنسان:",
+    options: [
+      { en: "Heat gain", ar: "الكسب الحراري" },
+      { en: "Heat load", ar: "الحمل الحراري" },
+      { en: "Cooling load", ar: "حمل التبريد" },
+      { en: "a & b", ar: "a و b" }
+    ],
+    answer: 2,
+    note: "تعريف حمل التبريد (Cooling load)."
+  },
+  {
+    id: 27, ch: "CH1",
+    en: ".................... is the amount of heat that would need to be added to a space to maintain the human comfort range within space.",
+    ar: "...... هي كمية الحرارة التي يجب إضافتها للحيز للحفاظ على راحة الإنسان:",
+    options: [
+      { en: "Heat gain", ar: "الكسب الحراري" },
+      { en: "Heat load", ar: "حمل التدفئة / الحمل الحراري" },
+      { en: "Cooling load", ar: "حمل التبريد" },
+      { en: "a & c", ar: "a و c" }
+    ],
+    answer: 1,
+    note: "المقصود به حمل التدفئة (Heat/Heating load)."
+  },
+  {
+    id: 28, ch: "CH1",
+    en: "Heating load is the thermal energy that must be .............. the interior of a building in order to maintain the desired comfort conditions.",
+    ar: "حمل التدفئة هو الطاقة الحرارية التي يجب ...... داخل المبنى:",
+    options: [
+      { en: "supplied to", ar: "إضافتها إلى" },
+      { en: "removed from", ar: "إزالتها من" },
+      { en: "ventilation", ar: "تهوية" },
+      { en: "both a & b", ar: "كلاهما" }
+    ],
+    answer: 0,
+    note: "يجب إضافتها (supplied to)."
+  },
+  {
+    id: 29, ch: "CH1",
+    en: "Cooling load is the thermal energy that must be ............. the interior of a building in order to maintain the desired comfort conditions.",
+    ar: "حمل التبريد هو الطاقة الحرارية التي يجب ...... داخل المبنى:",
+    options: [
+      { en: "supplied to", ar: "إضافتها إلى" },
+      { en: "removed from", ar: "إزالتها من" },
+      { en: "infiltration", ar: "تسرب" },
+      { en: "both a & b", ar: "كلاهما" }
+    ],
+    answer: 1,
+    note: "يجب إزالتها (removed from)."
+  },
+  {
+    id: 30, ch: "CH1",
+    en: "The calculation of mass per unit area is required in calculation of thermal load because it's required to define the thermal ....... from given tables:",
+    ar: "حساب الكتلة لكل وحدة مساحة مطلوب لتحديد ...... الحرارية من الجداول:",
+    options: [
+      { en: "resistance", ar: "المقاومة" },
+      { en: "stress", ar: "الإجهاد" },
+      { en: "both a & b", ar: "كلاهما" },
+      { en: "none of the above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "المقاومة الحرارية وسعة التخزين الحراري للجدران."
+  },
+  {
+    id: 31, ch: "CH1",
+    en: "For estimation of cooling load it is required to calculate the ............ heat gains.",
+    ar: "لتقدير حمل التبريد يجب حساب الكسب الحراري:",
+    options: [
+      { en: "external", ar: "الخارجي" },
+      { en: "internal", ar: "الداخلي" },
+      { en: "both a & b", ar: "كلاهما (الخارجي والداخلي)" },
+      { en: "none of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "يجب حساب الأحمال الخارجية والداخلية معاً."
+  },
+  {
+    id: 32, ch: "CH1",
+    en: "Human body thermal load depends on the ............ heat generated.",
+    ar: "الحمل الحراري لجسم الإنسان يعتمد على الحرارة المتولدة:",
+    options: [
+      { en: "sensible", ar: "المحسوسة" },
+      { en: "latent", ar: "الكامنة" },
+      { en: "both a & b", ar: "كلاهما (المحسوسة والكامنة)" },
+      { en: "none of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "كلا النوعين المحسوسة والكامنة."
+  },
+  {
+    id: 33, ch: "CH1",
+    en: "Which of the following is NOT latent heat?",
+    ar: "أي مما يلي ليس مصدراً للحرارة الكامنة؟",
+    options: [
+      { en: "lighting", ar: "الإنارة" },
+      { en: "occupants body", ar: "أجسام الشاغلين" },
+      { en: "ventilation", ar: "التهوية" },
+      { en: "infiltration", ar: "التسرب" }
+    ],
+    answer: 0,
+    note: "الإنارة تسبب حرارة محسوسة فقط ولا تضيف رطوبة للهواء."
+  },
+  {
+    id: 34, ch: "CH1",
+    en: "Selection of Δte of wall depends on wall:",
+    ar: "اختيار فرق درجة الحرارة المكافئ Δte للجدار يعتمد على:",
+    options: [
+      { en: "orientation", ar: "اتجاه الجدار" },
+      { en: "mass per unit area", ar: "الكتلة لكل وحدة مساحة" },
+      { en: "day time", ar: "وقت اليوم" },
+      { en: "all of the above", ar: "جميع ما سبق" }
+    ],
+    answer: 3,
+    note: "جميع العوامل المذكورة تحدد قيمة Δte من الجداول."
+  },
+  {
+    id: 35, ch: "CH1",
+    en: "............ is defined as the ratio of room sensible heat to room total heat.",
+    ar: "...... يُعرف بأنه نسبة الحرارة المحسوسة للغرفة إلى الحرارة الكلية للغرفة:",
+    options: [
+      { en: "GSHF", ar: "GSHF" },
+      { en: "RSHF", ar: "RSHF" },
+      { en: "ERSHF", ar: "ERSHF" },
+      { en: "all of the above", ar: "جميع ما سبق" }
+    ],
+    answer: 1,
+    note: "معامل الحرارة المحسوسة للغرفة (Room Sensible Heat Factor)."
+  },
+  {
+    id: 36, ch: "CH1",
+    en: "............ is the line drawn on Psychrometric chart representing the process passing through inside design condition of conditioned space.",
+    ar: "...... هو الخط المرسوم على المخطط السايكرومتري والذي يمر بنقطة التصميم الداخلية:",
+    options: [
+      { en: "GSHF", ar: "GSHF" },
+      { en: "RSHF", ar: "RSHF" },
+      { en: "ERSHF", ar: "ERSHF" },
+      { en: "all of the above", ar: "جميع ما سبق" }
+    ],
+    answer: 1,
+    note: "خط RSHF يمر بنقطة حالة الغرفة الداخلية."
+  },
+
+  // ================= CH2: Air Conditioning Ducts Design (18 Questions) =================
+  {
+    id: 1, ch: "CH2",
+    en: "For rectangular ducts, the aspect ratio is equal to:",
+    ar: "لمجاري الهواء المستطيلة، نسبة البعدين (Aspect ratio) تساوي:",
+    options: [
+      { en: "sum of longer and shorter sides", ar: "مجموع الضلعين الطويل والقصير" },
+      { en: "difference of longer and shorter sides", ar: "الفرق بين الضلعين" },
+      { en: "product of longer and shorter sides", ar: "حاصل ضرب الضلعين" },
+      { en: "Ratio of longer and shorter sides", ar: "النسبة بين الضلع الطويل والقصير" }
+    ],
+    answer: 3,
+    note: "نسبة البعدين = الضلع الأطول / الضلع الأقصر."
+  },
+  {
+    id: 2, ch: "CH2",
+    en: "In designing ducts, the equal friction method is ideal:",
+    ar: "في تصميم مجاري الهواء، طريقة الاحتكاك المتساوي مثالية:",
+    options: [
+      { en: "only for return ducts", ar: "لمجاري الراجع فقط" },
+      { en: "when the system is balanced", ar: "عندما يكون النظام متوازناً" },
+      { en: "when the system is not balanced", ar: "عندما يكون النظام غير متوازن" },
+      { en: "none of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "تُستخدم عادة عند وجود نظام متوازن (balanced) أو بتصميم متوازن."
+  },
+  {
+    id: 3, ch: "CH2",
+    en: "If the air volume flow rate in the main duct is 114000 L/min, and the velocity is 11.5 m/sec; the round duct diameter is:",
+    ar: "إذا كان معدل التدفق 114000 L/min والسرعة 11.5 m/s، فإن قطر المجرى الدائري هو:",
+    options: [
+      { en: "430 mm", ar: "430 mm" },
+      { en: "459 mm", ar: "459 mm" },
+      { en: "469 mm", ar: "469 mm" },
+      { en: "430 mm", ar: "430 mm" }
+    ],
+    answer: 1,
+    note: "Q = 114000/(60*1000) = 1.9 m³/s. A = 1.9/11.5 = 0.1652 m². d = sqrt(4*A/π) ≈ 0.459 m = 459 mm."
+  },
+  {
+    id: 4, ch: "CH2",
+    en: "The part of the central air conditioning system that distributes air in the space is:",
+    ar: "الجزء من نظام التكييف المركزي الذي يوزع الهواء داخل الحيز هو:",
+    options: [
+      { en: "Fan and duct system", ar: "نظام المروحة ومجاري الهواء" },
+      { en: "Pump and piping system", ar: "نظام المضخة والأنابيب" },
+      { en: "Compressor and piping system", ar: "نظام الضاغط والأنابيب" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "المراوح ومجاري الهواء (Ducts) مسؤولة عن توزيع الهواء."
+  },
+  {
+    id: 5, ch: "CH2",
+    en: "To eliminate the problem of heat gain or loss from duct, the air duct must be:",
+    ar: "لتجنب مشكلة الكسب أو الفقد الحراري من مجرى الهواء يجب:",
+    options: [
+      { en: "Thermally insulated", ar: "عزله حرارياً" },
+      { en: "increasing the duct length", ar: "زيادة طول المجرى" },
+      { en: "Decreasing the duct length", ar: "تقليل طول المجرى" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "العزل الحراري يمنع التبادل الحراري مع المحيط."
+  },
+  {
+    id: 6, ch: "CH2",
+    en: "For the air flow inside the duct, the air stream total pressure pt is equal to:",
+    ar: "الضغط الكلي لتيار الهواء داخل المجرى يساوي:",
+    options: [
+      { en: "(ps + pv)", ar: "(ps + pv)" },
+      { en: "(ps / pv)", ar: "(ps / pv)" },
+      { en: "(ps - pv)", ar: "(ps - pv)" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "الضغط الكلي = الضغط الساكن + ضغط السرعة (الديناميكي)."
+  },
+  {
+    id: 7, ch: "CH2",
+    en: "For calculating the dynamic losses Δpv in a duct the equation is:",
+    ar: "معادلة حساب المفاقيد الديناميكية Δpv في المجرى هي:",
+    options: [
+      { en: "Δpv = (1/2) ρ · CL · C²", ar: "Δpv = (1/2) ρ · CL · C²" },
+      { en: "Δpv = (1/2) ρ / (CL · C²)", ar: "Δpv = (1/2) ρ / (CL · C²)" },
+      { en: "Δpv = (1/2) ρ · CL / C²", ar: "Δpv = (1/2) ρ · CL / C²" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "Δpv = CL × (½ ρ C²)."
+  },
+  {
+    id: 8, ch: "CH2",
+    en: "For calculating the static losses in a duct the equation is:",
+    ar: "معادلة حساب المفاقيد الساكنة (الاحتكاكية) في المجرى هي:",
+    options: [
+      { en: "Δps = (pressure loss per meter) / (Duct length)", ar: "Δps = (فقد الضغط لكل متر) / طول المجرى" },
+      { en: "Δps = (pressure loss per meter) × (Duct length)", ar: "Δps = (فقد الضغط لكل متر) × طول المجرى" },
+      { en: "Δps = (Duct length) / (pressure loss per meter)", ar: "Δps = طول المجرى / (فقد الضغط لكل متر)" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "فقد الضغط الاحتكاكي الكلي = معدل الفقد لكل متر × الطول بالمتر."
+  },
+  {
+    id: 9, ch: "CH2",
+    en: "For rectangular ducts the aspect ratio is equal to (Q8 in CH2):",
+    ar: "نسبة البعدين لمجاري الهواء المستطيلة تساوي:",
+    options: [
+      { en: "sum of longer and shorter sides.", ar: "مجموع الضلعين" },
+      { en: "difference of longer and shorter sides.", ar: "الفرق بين الضلعين" },
+      { en: "product of longer and shorter sides.", ar: "ضرب الضلعين" },
+      { en: "Ratio of longer and shorter sides.", ar: "النسبة بين الضلع الطويل والقصير" }
+    ],
+    answer: 3,
+    note: "سؤال مكرر في الملزمة للتأكيد على نسبة البعدين."
+  },
+  {
+    id: 10, ch: "CH2",
+    en: "Which of the following statements is true?",
+    ar: "أي من العبارات التالية صحيحة؟",
+    options: [
+      { en: "Remain constant with duct length.", ar: "يبقى ثابتاً مع طول المجرى" },
+      { en: "Frictional pressure drops decrease with duct length.", ar: "يهبط الضغط الاحتكاكي كلما زاد الطول" },
+      { en: "The maximum pressure drop in duct is the summation of frictional and dynamic losses.", ar: "أقصى هبوط ضغط هو مجموع المفاقيد الاحتكاكية والديناميكية" },
+      { en: "All of the above.", ar: "جميع ما سبق" }
+    ],
+    answer: 2,
+    note: "الهبوط الكلي للضغط = المفاقيد الاحتكاكية + المفاقيد الديناميكية."
+  },
+  {
+    id: 11, ch: "CH2",
+    en: "Duct system losses are the irreversible transformation of mechanical energy into heat. The two types of losses are:",
+    ar: "النوعان الرئيسيان من المفاقيد في أنظمة مجاري الهواء هما:",
+    options: [
+      { en: "friction losses only", ar: "مفاقيد احتكاك فقط" },
+      { en: "dynamic losses only", ar: "مفاقيد ديناميكية فقط" },
+      { en: "friction losses and dynamic losses", ar: "مفاقيد احتكاك ومفاقيد ديناميكية" },
+      { en: "none of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "تُقسم المفاقيد إلى احتكاكية (على طول المجرى) وديناميكية (في الملحقات والعكوس)."
+  },
+  {
+    id: 12, ch: "CH2",
+    en: "In the equal friction method, ducts are sized for:",
+    ar: "في طريقة الاحتكاك المتساوي، يتم تحجيم المجاري لـ:",
+    options: [
+      { en: "A constant pressure loss per unit length", ar: "فقد ضغط ثابت لكل وحدة طول" },
+      { en: "a constant flow rate", ar: "معدل تدفق ثابت" },
+      { en: "A variable pressure loss per unit length", ar: "فقد ضغط متغير لكل وحدة طول" },
+      { en: "a constant velocity", ar: "سرعة ثابتة" }
+    ],
+    answer: 0,
+    note: "ثبات فقد الضغط لكل متر طول (Pa/m)."
+  },
+  {
+    id: 13, ch: "CH2",
+    en: "Equal friction method of designing air conditioning ducts:",
+    ar: "طريقة الاحتكاك المتساوي لتصميم مجاري الهواء (Q12 في CH2):",
+    options: [
+      { en: "is ideal when the system is balanced", ar: "مثالية عندما يكون النظام متوازناً" },
+      { en: "is ideal when the system is not balanced", ar: "مثالية عندما يكون غير متوازن" },
+      { en: "is ideal only for return ducts", ar: "مثالية لمجاري الراجع فقط" },
+      { en: "is ideal for none of the above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "سؤال مكرر في الملف."
+  },
+  {
+    id: 14, ch: "CH2",
+    en: "Air duct system design must consider the:",
+    ar: "تصميم نظام مجاري الهواء يجب أن يراعي:",
+    options: [
+      { en: "noise levels", ar: "مستويات الضوضاء" },
+      { en: "space availability", ar: "المساحة المتاحة" },
+      { en: "duct leakage", ar: "تسرب الهواء من المجرى" },
+      { en: "all of the above", ar: "جميع ما سبق" }
+    ],
+    answer: 3,
+    note: "كلها عوامل أساسية في التصميم."
+  },
+  {
+    id: 15, ch: "CH2",
+    en: "Pressure is the normal .......... per unit area.",
+    ar: "الضغط هو ...... العمودية لكل وحدة مساحة:",
+    options: [
+      { en: "heat", ar: "الحرارة" },
+      { en: "force", ar: "القوة" },
+      { en: "mass", ar: "الكتلة" },
+      { en: "none of the above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "P = F / A."
+  },
+  {
+    id: 16, ch: "CH2",
+    en: "In the equal friction method, ducts are sized for a constant .......... in all parts of system.",
+    ar: "في طريقة الاحتكاك المتساوي، يتم تحجيم المجاري لثبات ...... في كل أجزاء النظام:",
+    options: [
+      { en: "pressure loss per unit length", ar: "فقد الضغط لكل وحدة طول" },
+      { en: "velocity", ar: "السرعة" },
+      { en: "diameter", ar: "القطر" },
+      { en: "none of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "فقد الضغط لكل وحدة طول."
+  },
+  {
+    id: 17, ch: "CH2",
+    en: "The purpose of dampers in HVAC is for:",
+    ar: "الغرض من المخمدات (Dampers) في أنظمة التكييف هو:",
+    options: [
+      { en: "controlling", ar: "التحكم" },
+      { en: "regulating", ar: "التنظيم" },
+      { en: "balancing", ar: "الموازنة" },
+      { en: "All of the above", ar: "جميع ما سبق" }
+    ],
+    answer: 3,
+    note: "تُستخدم للتحكم وتنظيم وموازنة تدفق الهواء."
+  },
+  {
+    id: 18, ch: "CH2",
+    en: "If the air density is 1.2 kg/m³, velocity c=2 m/s, θ=45°, W=800 mm, H=200 mm (H/W=0.25 => CL=0.38), find the pressure loss in the elbow:",
+    ar: "احسب فقد الضغط في العكس (Elbow) بناءً على الجدول (H/W=0.25، زاوية 45°، CL=0.38):",
+    options: [
+      { en: "0.092 kPa", ar: "0.092 kPa" },
+      { en: "9.12 kPa", ar: "9.12 kPa" },
+      { en: "91.2 kPa", ar: "91.2 kPa" },
+      { en: "0.912 kPa", ar: "0.912 kPa" }
+    ],
+    answer: 3,
+    note: "Δp = 0.5 × 1.2 × 0.38 × 2² = 0.912 Pa (مكتوبة بالخيارات kPa حسب نص الملزمة 0.912)."
+  },
+
+  // ================= CH3: FANS (32 Questions) =================
+  {
+    id: 1, ch: "CH3",
+    en: "The air at inlet of a fan is .......... atmospheric pressure.",
+    ar: "ضغط الهواء عند مدخل المروحة يكون ...... الضغط الجوي:",
+    options: [
+      { en: "above", ar: "أعلى من" },
+      { en: "Below", ar: "أقل من" },
+      { en: "equal", ar: "مساوياً لـ" },
+      { en: "none of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "عند المدخل يكون الضغط أقل من الجوي (ضغط سحب/تفريغ)."
+  },
+  {
+    id: 2, ch: "CH3",
+    en: "The fan total pressure is the algebraic .......... between the total pressure at the fan outlet and the total pressure at the fan inlet.",
+    ar: "الضغط الكلي للمروحة هو ...... الجبري بين الضغط الكلي عند المخرج والمدخل:",
+    options: [
+      { en: "sum", ar: "المجموع" },
+      { en: "Difference", ar: "الفرق" },
+      { en: "divide", ar: "القسمة" },
+      { en: "none of the above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "Δpt = pt,out - pt,in."
+  },
+  {
+    id: 3, ch: "CH3",
+    en: "If N is the fan speed, then power of a fan is directly proportional to:",
+    ar: "إذا كانت N سرعة المروحة، فإن قدرتها تتناسب طردياً مع:",
+    options: [
+      { en: "N", ar: "N" },
+      { en: "N²", ar: "N²" },
+      { en: "N³", ar: "N³" },
+      { en: "N⁴", ar: "N⁴" }
+    ],
+    answer: 2,
+    note: "بحسب قوانين المراوح: القدرة تتناسب مع مكعب السرعة (N³)."
+  },
+  {
+    id: 4, ch: "CH3",
+    en: "The power of a fan is directly proportional to .......... (where D = Impeller diameter):",
+    ar: "تتناسب قدرة المروحة طردياً مع ...... (حيث D قطر الدافع):",
+    options: [
+      { en: "D^2.5", ar: "D^2.5" },
+      { en: "D^3.5", ar: "D^3.5" },
+      { en: "D⁴", ar: "D⁴" },
+      { en: "D⁵", ar: "D⁵" }
+    ],
+    answer: 3,
+    note: "بحسب قوانين المراوح: القدرة تتناسب مع القوة الخامسة للقطر (D⁵)."
+  },
+  {
+    id: 5, ch: "CH3",
+    en: "The intersection of a system's characteristic curve with a fan performance curve is called:",
+    ar: "نقطة تقاطع منحنى خصائص النظام مع منحنى أداء المروحة تسمى:",
+    options: [
+      { en: "maximum power output point for a fan", ar: "نقطة أقصى قدرة" },
+      { en: "Operating point for a fan", ar: "نقطة التشغيل للمروحة" },
+      { en: "maximum pressure point for the system", ar: "نقطة أقصى ضغط" },
+      { en: "systems cross over-point", ar: "نقطة التقاطع" }
+    ],
+    answer: 1,
+    note: "Operating point هي النقطة الفعلية لعمل المروحة."
+  },
+  {
+    id: 6, ch: "CH3",
+    en: "The total pressure of a fan is directly proportional to .......... (where D = Impeller diameter):",
+    ar: "يتناسب الضغط الكلي للمروحة طردياً مع ...... (حيث D قطر الدافع):",
+    options: [
+      { en: "D²", ar: "D²" },
+      { en: "D³", ar: "D³" },
+      { en: "D⁴", ar: "D⁴" },
+      { en: "D⁵", ar: "D⁵" }
+    ],
+    answer: 0,
+    note: "الضغط يتناسب مع مربع القطر (D²)."
+  },
+  {
+    id: 7, ch: "CH3",
+    en: "The capacity (flow rate) of a fan is directly proportional to .......... (where N = Fan speed):",
+    ar: "تتناسب سعة (معدل تدفق) المروحة طردياً مع:",
+    options: [
+      { en: "N", ar: "N" },
+      { en: "N²", ar: "N²" },
+      { en: "N³", ar: "N³" },
+      { en: "N⁵", ar: "N⁵" }
+    ],
+    answer: 0,
+    note: "معدل التدفق يتناسب طردياً مع السرعة (N)."
+  },
+  {
+    id: 8, ch: "CH3",
+    en: "What is the best performance of the fan selected for the duct system?",
+    ar: "ما هو أفضل أداء مطلوب من المروحة المختارة لنظام مجاري الهواء؟",
+    options: [
+      { en: "Heavy vibration", ar: "اهتزاز عالي" },
+      { en: "Maximum throw", ar: "أقصى قذف" },
+      { en: "Minimum noise", ar: "أقل ضوضاء" },
+      { en: "Running fast", ar: "دوران سريع" }
+    ],
+    answer: 2,
+    note: "يُفضل دائماً اختيار المروحة عند أعلى كفاءة وأقل ضوضاء."
+  },
+  {
+    id: 9, ch: "CH3",
+    en: "Pressure drop in ducts takes place because of:",
+    ar: "يحدث هبوط الضغط في مجاري الهواء بسبب:",
+    options: [
+      { en: "Duct friction", ar: "الاحتكاك في المجرى" },
+      { en: "Change of direction", ar: "تغير الاتجاه" },
+      { en: "Change of Velocity", ar: "تغير السرعة" },
+      { en: "All of these", ar: "جميع ما سبق" }
+    ],
+    answer: 3,
+    note: "جميع العوامل تسبب فقداناً في الضغط."
+  },
+  {
+    id: 10, ch: "CH3",
+    en: "In axial flow fans:",
+    ar: "في المراوح المحورية (Axial flow fans):",
+    options: [
+      { en: "the air flows perpendicular to the axis of impeller", ar: "الهواء يجري عمودياً على محور الدوران" },
+      { en: "The air flows parallel to the axis of impeller", ar: "الهواء يجري موازياً لمحور الدوران" },
+      { en: "the air may flow either parallel or perpendicular", ar: "موازياً أو عمودياً" },
+      { en: "none of the above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "سميت محورية لأن الهواء يتحرك موازياً لمحور المروحة."
+  },
+  {
+    id: 11, ch: "CH3",
+    en: "The Centrifugal Fans have:",
+    ar: "مراوح الطرد المركزي تمتلك ريش:",
+    options: [
+      { en: "Radial or straight blades", ar: "قطرية أو مستقيمة" },
+      { en: "Forward curved blades", ar: "منحنية للأمام" },
+      { en: "Backward curved blades", ar: "منحنية للخلف" },
+      { en: "Any one of the above", ar: "أي من الأنواع المذكورة أعلاه" }
+    ],
+    answer: 3,
+    note: "كلها أنواع لريش مراوح الطرد المركزي."
+  },
+  {
+    id: 12, ch: "CH3",
+    en: "These fans provide very high pressure at high speeds:",
+    ar: "أي من هذه المراوح تعطي ضغطاً عالياً جداً عند السرعات العالية؟",
+    options: [
+      { en: "Radial blades", ar: "الريش القطرية (Radial)" },
+      { en: "Forward curved blades", ar: "المنحنية للأمام" },
+      { en: "Backward curved blades", ar: "المنحنية للخلف" },
+      { en: "Any one of the above", ar: "أي منها" }
+    ],
+    answer: 0,
+    note: "المراوح ذات الريش القطرية/المستقيمة تعطي ضغطاً عالياً جداً."
+  },
+  {
+    id: 13, ch: "CH3",
+    en: ".......... is a propeller fan mounted in a cylindrical tube or duct:",
+    ar: "...... هي مروحة دافعة مركبة داخل أنبوب أسطواني أو مجرى:",
+    options: [
+      { en: "Tube axial fan", ar: "مروحة أنبوبية محورية" },
+      { en: "Vane axial fans", ar: "مروحة ريشية محورية" },
+      { en: "Centrifugal fans", ar: "مروحة طرد مركزي" },
+      { en: "None of the above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "Tube axial fan."
+  },
+  {
+    id: 14, ch: "CH3",
+    en: "The ductwork system characteristic quadratic law is:",
+    ar: "القانون التربيعي لمنحنى خصائص نظام مجاري الهواء هو:",
+    options: [
+      { en: "Δp = R·Q²", ar: "Δp = R·Q²" },
+      { en: "Δp = R²·Q", ar: "Δp = R²·Q" },
+      { en: "Δp² = R²·Q", ar: "Δp² = R²·Q" },
+      { en: "Δp = R²·Q²", ar: "Δp = R²·Q²" }
+    ],
+    answer: 0,
+    note: "Δp = R Q²."
+  },
+  {
+    id: 15, ch: "CH3",
+    en: "Two fans of p=50 Pa and Q=2 m³/h are connected in parallel, the total P & Q are:",
+    ar: "مروحتان (p=50 Pa و Q=2 m³/h) مربوطتان على التوازي، الضغط والتدفق الكليان:",
+    options: [
+      { en: "p=100 Pa, Q=4 m³/h", ar: "p=100 Pa, Q=4 m³/h" },
+      { en: "p=100 Pa, Q=2 m³/h", ar: "p=100 Pa, Q=2 m³/h" },
+      { en: "p=50 Pa, Q=4 m³/h", ar: "p=50 Pa, Q=4 m³/h" },
+      { en: "p=50 Pa, Q=2 m³/h", ar: "p=50 Pa, Q=2 m³/h" }
+    ],
+    answer: 2,
+    note: "في الربط على التوازي يبقى الضغط ثابتاً ويتضاعف معدل التدفق."
+  },
+  {
+    id: 16, ch: "CH3",
+    en: "Two fans of P=50 Pa and Q=2 m³/h are connected in series, the total p & Q are:",
+    ar: "مروحتان (p=50 Pa و Q=2 m³/h) مربوطتان على التوالي، الضغط والتدفق الكليان:",
+    options: [
+      { en: "p=100 Pa, Q=4 m³/h", ar: "p=100 Pa, Q=4 m³/h" },
+      { en: "p=100 Pa, Q=2 m³/h", ar: "p=100 Pa, Q=2 m³/h" },
+      { en: "p=50 Pa, Q=4 m³/h", ar: "p=50 Pa, Q=4 m³/h" },
+      { en: "p=50 Pa, Q=2 m³/h", ar: "p=50 Pa, Q=2 m³/h" }
+    ],
+    answer: 1,
+    note: "في الربط على التوالي يتضاعف الضغط ويبقى معدل التدفق ثابتاً."
+  },
+  {
+    id: 17, ch: "CH3",
+    en: "What is the type of connection in the figure (Q17: combined pressure curve is doubled vertically)?",
+    ar: "ما نوع الربط في الشكل (حيث يتضاعف الضغط عمودياً لنفس التدفق)؟",
+    options: [
+      { en: "Two fans in parallel", ar: "مروحتان على التوازي" },
+      { en: "Three fans in series", ar: "ثلاث مراوح على التوالي" },
+      { en: "Two fans in series", ar: "مروحتان على التوالي" },
+      { en: "Three fans in parallel", ar: "ثلاث مراوح على التوازي" }
+    ],
+    answer: 2,
+    note: "تضاعف الضغط (P) مع ثبات Q عند الصفر يدل على الربط على التوالي (Two fans in series)."
+  },
+  {
+    id: 18, ch: "CH3",
+    en: "What is the type of blade in the figure (Q18: straight radial blades with Vr perpendicular)?",
+    ar: "ما نوع الريش في الشكل (ريش مستقيمة باتجاه نصف القطر)؟",
+    options: [
+      { en: "Backward curved", ar: "منحنية للخلف" },
+      { en: "Radial or straight blade", ar: "قطرية أو مستقيمة" },
+      { en: "Forward and backward curved", ar: "منحنية للأمام والخلف" },
+      { en: "Forward curved", ar: "منحنية للأمام" }
+    ],
+    answer: 1,
+    note: "الريش مستقيمة باتجاه نصف القطر (Radial or straight blade)."
+  },
+  {
+    id: 19, ch: "CH3",
+    en: "One classification of centrifugal fan according to blade configuration is:",
+    ar: "أحد تصنيفات مراوح الطرد المركزي حسب شكل الريش هو:",
+    options: [
+      { en: "Forward curved", ar: "منحنية للأمام" },
+      { en: "Backward curved", ar: "منحنية للخلف" },
+      { en: "Radial curved", ar: "قطرية" },
+      { en: "All of above", ar: "جميع ما سبق" }
+    ],
+    answer: 3,
+    note: "جميعها تصنيفات صحيحة."
+  },
+  {
+    id: 20, ch: "CH3",
+    en: "In radial curved blade fan, the blades are:",
+    ar: "في المروحة ذات الريش القطرية (Radial)، تكون الريش:",
+    options: [
+      { en: "Inclined to the direction of rotation", ar: "مائلة باتجاه الدوران" },
+      { en: "Inclined away from direction of rotation", ar: "مائلة عكس اتجاه الدوران" },
+      { en: "Not Inclined with direction of rotation", ar: "غير مائلة مع اتجاه الدوران" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "تكون مستقيمة عمودية على المماس (غير مائلة)."
+  },
+  {
+    id: 21, ch: "CH3",
+    en: "The fan shown in figure Q21 (velocity triangle) is:",
+    ar: "المروحة الموضحة في الشكل Q21 هي:",
+    options: [
+      { en: "Forward curved", ar: "منحنية للأمام" },
+      { en: "Backward curved", ar: "منحنية للخلف" },
+      { en: "Radial curved", ar: "قطرية" },
+      { en: "All of above", ar: "جميع ما سبق" }
+    ],
+    answer: 0,
+    note: "وفق ترتيب الملزمة: Q21 تمثل نوعاً محدداً (راجع الرسم الأصلي للملزمة)."
+  },
+  {
+    id: 22, ch: "CH3",
+    en: "The fan shown in figure Q22 (velocity triangle) is:",
+    ar: "المروحة الموضحة في الشكل Q22 هي:",
+    options: [
+      { en: "Forward curved", ar: "منحنية للأمام" },
+      { en: "Backward curved", ar: "منحنية للخلف" },
+      { en: "Radial curved", ar: "قطرية" },
+      { en: "All of above", ar: "جميع ما سبق" }
+    ],
+    answer: 1,
+    note: "راجع مثلث السرع في الشكل الأصلي للتحقق من اتجاه Vr."
+  },
+  {
+    id: 23, ch: "CH3",
+    en: "The fan shown in figure Q23 (velocity triangle) is:",
+    ar: "المروحة الموضحة في الشكل Q23 هي:",
+    options: [
+      { en: "Forward curved", ar: "منحنية للأمام" },
+      { en: "Backward curved", ar: "منحنية للخلف" },
+      { en: "Radial curved", ar: "قطرية" },
+      { en: "All of above", ar: "جميع ما سبق" }
+    ],
+    answer: 2,
+    note: "راجع مثلث السرع في الشكل الأصلي (الريش القطرية يكون Vr عمودياً على Vb)."
+  },
+  {
+    id: 24, ch: "CH3",
+    en: "According to the fan laws, the relationship between flowrates (Q2/Q1) with fan rotational velocity (rpm) is:",
+    ar: "العلاقة بين معدل التدفق (Q2/Q1) وسرعة الدوران (rpm) هي:",
+    options: [
+      { en: "(rpm2/rpm1)", ar: "(rpm2/rpm1)" },
+      { en: "(rpm2/rpm1)²", ar: "(rpm2/rpm1)²" },
+      { en: "(rpm2/rpm1)³", ar: "(rpm2/rpm1)³" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "التدفق يتناسب طردياً مع السرعة."
+  },
+  {
+    id: 25, ch: "CH3",
+    en: "According to the fan laws, the relationship between pressure (p2/p1) with fan rotational velocity (rpm) is:",
+    ar: "العلاقة بين الضغط (p2/p1) وسرعة الدوران (rpm) هي:",
+    options: [
+      { en: "(rpm2/rpm1)", ar: "(rpm2/rpm1)" },
+      { en: "(rpm2/rpm1)²", ar: "(rpm2/rpm1)²" },
+      { en: "(rpm2/rpm1)³", ar: "(rpm2/rpm1)³" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "الضغط يتناسب طردياً مع مربع السرعة."
+  },
+  {
+    id: 26, ch: "CH3",
+    en: "According to the fan laws, the relationship between power (P2/P1) with fan rotational velocity (rpm) is:",
+    ar: "العلاقة بين القدرة (P2/P1) وسرعة الدوران (rpm) هي:",
+    options: [
+      { en: "(rpm2/rpm1)", ar: "(rpm2/rpm1)" },
+      { en: "(rpm2/rpm1)²", ar: "(rpm2/rpm1)²" },
+      { en: "(rpm2/rpm1)³", ar: "(rpm2/rpm1)³" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "القدرة تتناسب طردياً مع مكعب السرعة."
+  },
+  {
+    id: 27, ch: "CH3",
+    en: "According to the fan laws, the relationship between flowrates (Q2/Q1) with the fan impeller diameter D is:",
+    ar: "العلاقة بين معدل التدفق (Q2/Q1) وقطر المروحة (D) هي:",
+    options: [
+      { en: "(D2/D1)⁵", ar: "(D2/D1)⁵" },
+      { en: "(D2/D1)²", ar: "(D2/D1)²" },
+      { en: "(D2/D1)³", ar: "(D2/D1)³" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "Q2/Q1 = (D2/D1)³."
+  },
+  {
+    id: 28, ch: "CH3",
+    en: "According to the fan laws, the relationship between Powers (P2/P1) with the fan impeller diameter D is:",
+    ar: "العلاقة بين القدرة (P2/P1) وقطر المروحة (D) هي:",
+    options: [
+      { en: "(D2/D1)⁵", ar: "(D2/D1)⁵" },
+      { en: "(D2/D1)²", ar: "(D2/D1)²" },
+      { en: "(D2/D1)³", ar: "(D2/D1)³" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "P2/P1 = (D2/D1)⁵."
+  },
+  {
+    id: 29, ch: "CH3",
+    en: "The ductwork system characteristic follows a quadratic law:",
+    ar: "منحنى خصائص مجرى الهواء يتبع القانون التربيعي:",
+    options: [
+      { en: "Δp = R·Q⁴", ar: "Δp = R·Q⁴" },
+      { en: "Δp = R/Q²", ar: "Δp = R/Q²" },
+      { en: "Δp = R·Q²", ar: "Δp = R·Q²" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "Δp = R Q²."
+  },
+  {
+    id: 30, ch: "CH3",
+    en: "The fan total pressure pt is:",
+    ar: "الضغط الكلي للمروحة pt يساوي:",
+    options: [
+      { en: "(ps - pv)", ar: "(ps - pv)" },
+      { en: "(pv - ps)", ar: "(pv - ps)" },
+      { en: "(ps + pv)", ar: "(ps + pv)" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "الضغط الكلي = الضغط الساكن + ضغط السرعة."
+  },
+  {
+    id: 31, ch: "CH3",
+    en: "What is the type of connection in the figure (Q31: combined flow curve is doubled horizontally)?",
+    ar: "ما نوع الربط في الشكل Q31 (حيث يتضاعف التدفق Q أفقياً لنفس الضغط)؟",
+    options: [
+      { en: "Two fans in parallel", ar: "مروحتان على التوازي" },
+      { en: "Three fans in series", ar: "ثلاث مراوح على التوالي" },
+      { en: "Two fans in series", ar: "مروحتان على التوالي" },
+      { en: "Three fans in parallel", ar: "ثلاث مراوح على التوازي" }
+    ],
+    answer: 0,
+    note: "تضاعف التدفق Qmax مع ثبات الضغط يدل على الربط على التوازي."
+  },
+  {
+    id: 32, ch: "CH3",
+    en: "Fan total pressure equals fan static pressure plus:",
+    ar: "الضغط الكلي للمروحة يساوي الضغط الساكن زائد:",
+    options: [
+      { en: "Fan velocity pressure", ar: "ضغط السرعة للمروحة" },
+      { en: "Kinetic energy", ar: "الطاقة الحركية" },
+      { en: "Pressure loss", ar: "فقد الضغط" },
+      { en: "Internal energy", ar: "الطاقة الداخلية" },
+      { en: "None of the above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "Fan velocity pressure (pv)."
+  },
+
+  // ================= CH4: Water Piping system (20 Questions) =================
+  {
+    id: 1, ch: "CH4",
+    en: "The design of a piping system limitations: Velocity between .......... and Friction Loss maximum .......... per 100 meter equivalent length.",
+    ar: "حدود تصميم أنظمة الأنابيب: السرعة بين ...... وأقصى فقد احتكاك ...... لكل 100 متر:",
+    options: [
+      { en: "1 and 3, maximum 300 kPa", ar: "1 و 3، أقصى 300 kPa" },
+      { en: "1 and 3.6, maximum 300 kPa", ar: "1 و 3.6، أقصى 300 kPa" },
+      { en: "1 and 3.6, maximum 200 kPa", ar: "1 و 3.6، أقصى 200 kPa" },
+      { en: "1 and 3.6, minimum 300 kPa", ar: "1 و 3.6، أدنى 300 kPa" }
+    ],
+    answer: 1,
+    note: "السرعة بين 1 و 3.6 m/s وأقصى فقد احتكاك 300 kPa/100m."
+  },
+  {
+    id: 2, ch: "CH4",
+    en: "The piping design is classified into:",
+    ar: "يُصنف تصميم شبكات الأنابيب إلى:",
+    options: [
+      { en: "closed piping system", ar: "نظام مغلق" },
+      { en: "open piping system", ar: "نظام مفتوح" },
+      { en: "Open and closed piping system", ar: "نظام مفتوح ومغلق" },
+      { en: "None of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "الأنظمة المفتوحة والمغلقة."
+  },
+  {
+    id: 3, ch: "CH4",
+    en: "In an open system, the suction reservoir may be at a different elevation than the discharge reservoir. The pump must overcome the:",
+    ar: "في النظام المفتوح، يجب على المضخة التغلب على:",
+    options: [
+      { en: "Frictional losses of the system, plus the hydrostatic lift", ar: "مفاقيد الاحتكاك بالإضافة إلى الرفع الهيدروستاتيكي" },
+      { en: "The hydrostatic lift", ar: "الرفع الهيدروستاتيكي فقط" },
+      { en: "Frictional losses of the system", ar: "مفاقيد الاحتكاك فقط" },
+      { en: "None of the above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "في النظام المفتوح يضاف فرق الارتفاع (Hz) إلى مفاقيد الاحتكاك."
+  },
+  {
+    id: 4, ch: "CH4",
+    en: "In a closed system a pump must overcome only .......... of the system.",
+    ar: "في النظام المغلق، تتغلب المضخة فقط على ...... النظام:",
+    options: [
+      { en: "The frictional resistance and hydrostatic lift", ar: "مقاومة الاحتكاك والرفع الهيدروستاتيكي" },
+      { en: "The frictional resistance", ar: "مقاومة الاحتكاك" },
+      { en: "Hydrostatic lift", ar: "الرفع الهيدروستاتيكي" },
+      { en: "None of the above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "في النظام المغلق، عمود الماء متوازن لذا لا يوجد رفع هيدروستاتيكي."
+  },
+  {
+    id: 5, ch: "CH4",
+    en: ".......... water piping system, when water is brought in close contact with air in reservoir:",
+    ar: "نظام أنابيب المياه الذي يكون فيه الماء على تماس مع الهواء في الخزان:",
+    options: [
+      { en: "Return", ar: "راجع" },
+      { en: "Close", ar: "مغلق" },
+      { en: "Open", ar: "مفتوح" },
+      { en: "None of the above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "النظام المفتوح (Open)."
+  },
+  {
+    id: 6, ch: "CH4",
+    en: ".......... water system, when water flow is not exposed to the atmosphere at any point:",
+    ar: "نظام أنابيب المياه الذي لا يتعرض فيه الماء للجو في أي نقطة:",
+    options: [
+      { en: "Return", ar: "راجع" },
+      { en: "Close", ar: "مغلق" },
+      { en: "Open", ar: "مفتوح" },
+      { en: "None of the above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "النظام المغلق (Closed)."
+  },
+  {
+    id: 7, ch: "CH4",
+    en: "In .......... water piping system, pump must overcome system frictional losses and hydrostatic lift:",
+    ar: "في نظام الأنابيب ...... تتغلب المضخة على الاحتكاك والرفع الهيدروستاتيكي:",
+    options: [
+      { en: "Return", ar: "راجع" },
+      { en: "Close", ar: "مغلق" },
+      { en: "Open", ar: "مفتوح" },
+      { en: "None of the above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "النظام المفتوح (Open)."
+  },
+  {
+    id: 8, ch: "CH4",
+    en: "In .......... system piping system a pump must overcome system frictional resistance only:",
+    ar: "في نظام الأنابيب ...... تتغلب المضخة على الاحتكاك فقط:",
+    options: [
+      { en: "Return", ar: "راجع" },
+      { en: "Close", ar: "مغلق" },
+      { en: "Open", ar: "مفتوح" },
+      { en: "None of the above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "النظام المغلق (Closed)."
+  },
+  {
+    id: 9, ch: "CH4",
+    en: "Recirculating piping system is classified according to water return arrangements as .......... return:",
+    ar: "يُصنف نظام إعادة التدوير حسب ترتيب الراجع إلى:",
+    options: [
+      { en: "Direct", ar: "مباشر" },
+      { en: "Reverse", ar: "معكوس" },
+      { en: "Reverse header with direct risers", ar: "مجمع معكوس مع صواعد مباشرة" },
+      { en: "Any one of above", ar: "أي من المذكورة أعلاه" }
+    ],
+    answer: 3,
+    note: "كلها ترتيبات شائعة لأنابيب الراجع."
+  },
+  {
+    id: 10, ch: "CH4",
+    en: "The friction factor in fluid flowing through pipe depends upon:",
+    ar: "معامل الاحتكاك في المائع الجاري داخل الأنبوب يعتمد على:",
+    options: [
+      { en: "Reynolds's number", ar: "عدد رينولدز" },
+      { en: "Relative roughness of pipe surface", ar: "الخشونة النسبية لسطح الأنبوب" },
+      { en: "Both (A+B)", ar: "كلاهما (A و B)" },
+      { en: "None of the above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "كما يوضح مخطط مودي (Moody chart)."
+  },
+  {
+    id: 11, ch: "CH4",
+    en: "The system resistance loss is directly proportional with discharge Q as:",
+    ar: "تتناسب مقاومة/فقد ضغط النظام طردياً مع التصريف Q بمقدار:",
+    options: [
+      { en: "Q", ar: "Q" },
+      { en: "Q²", ar: "Q²" },
+      { en: "Q³", ar: "Q³" },
+      { en: "Q⁴", ar: "Q⁴" }
+    ],
+    answer: 1,
+    note: "Δp = R·Q²."
+  },
+  {
+    id: 12, ch: "CH4",
+    en: "The maximum design velocity in piping system is limited between:",
+    ar: "السرعة التصميمية القصوى في نظام الأنابيب محصورة بين:",
+    options: [
+      { en: "(1) to (3.6) m/s", ar: "1 إلى 3.6 m/s" },
+      { en: "(1) to (22) m/s", ar: "1 إلى 22 m/s" },
+      { en: "(1) to (3) m/s", ar: "1 إلى 3 m/s" },
+      { en: "(1) to (25) m/s", ar: "1 إلى 25 m/s" }
+    ],
+    answer: 0,
+    note: "بين 1 و 3.6 m/s لتفادي الضوضاء والتآكل."
+  },
+  {
+    id: 13, ch: "CH4",
+    en: "The expansion water tank is used with:",
+    ar: "يُستخدم خزان التمدد المائي مع:",
+    options: [
+      { en: "Open water system", ar: "النظام المفتوح" },
+      { en: "Closed water system", ar: "النظام المغلق" },
+      { en: "Cooling tower", ar: "برج التبريد" },
+      { en: "City water system", ar: "ماء المدينة" },
+      { en: "Can't say", ar: "لا يمكن التحديد" }
+    ],
+    answer: 1,
+    note: "لاستيعاب تمدد المياه داخل النظام المغلق."
+  },
+  {
+    id: 14, ch: "CH4",
+    en: "The pressure (P1) in Figure Q14 (tap perpendicular to wall) is the:",
+    ar: "الضغط (P1) المقاس بفتحة عمودية على جدار الأنبوب هو:",
+    options: [
+      { en: "Velocity pressure", ar: "ضغط السرعة" },
+      { en: "Static pressure", ar: "الضغط الساكن" },
+      { en: "Total pressure", ar: "الضغط الكلي" },
+      { en: "Pressure loss", ar: "فقد الضغط" },
+      { en: "Can't say", ar: "لا يمكن التحديد" }
+    ],
+    answer: 1,
+    note: "الأنبوب العمودي على الجريان يقيس الضغط الساكن (Static pressure)."
+  },
+  {
+    id: 15, ch: "CH4",
+    en: "The pressure (P1) in Figure Q15 (Pitot tube facing the flow) is the:",
+    ar: "الضغط (P1) المقاس بأنبوب مواجه لاتجاه الجريان هو:",
+    options: [
+      { en: "Velocity pressure", ar: "ضغط السرعة" },
+      { en: "Static pressure", ar: "الضغط الساكن" },
+      { en: "Total pressure", ar: "الضغط الكلي" },
+      { en: "Pressure loss", ar: "فقد الضغط" },
+      { en: "Can't say", ar: "لا يمكن التحديد" }
+    ],
+    answer: 2,
+    note: "الأنبوب المواجه للجريان يقيس الضغط الكلي (Total/Stagnation pressure)."
+  },
+  {
+    id: 16, ch: "CH4",
+    en: "Figure Q16 shows the pump operating system for .......... water piping system (curve starts from 0):",
+    ar: "الشكل Q16 (حيث يبدأ منحنى النظام من الصفر بدون Hz) يمثل:",
+    options: [
+      { en: "Open", ar: "نظام مفتوح" },
+      { en: "Closed", ar: "نظام مغلق" },
+      { en: "Heating", ar: "تدفئة" },
+      { en: "Cooling", ar: "تبريد" },
+      { en: "Can't say", ar: "لا يمكن التحديد" }
+    ],
+    answer: 1,
+    note: "لعدم وجود ارتفاع ستاتيكي Hz، فهو نظام مغلق."
+  },
+  {
+    id: 17, ch: "CH4",
+    en: "Figure Q17 shows the pump operating system for .......... water piping system (curve starts from Hz > 0):",
+    ar: "الشكل Q17 (حيث يبدأ منحنى النظام من قيمة Hz) يمثل:",
+    options: [
+      { en: "Open", ar: "نظام مفتوح" },
+      { en: "Closed", ar: "نظام مغلق" },
+      { en: "Heating", ar: "تدفئة" },
+      { en: "Cooling", ar: "تبريد" },
+      { en: "Can't say", ar: "لا يمكن التحديد" }
+    ],
+    answer: 0,
+    note: "وجود فرق ارتفاع هيدروستاتيكي Hz يدل على نظام مفتوح."
+  },
+  {
+    id: 18, ch: "CH4",
+    en: "Figure Q18 shows a .......... water piping system (first unit supplied is first to return):",
+    ar: "الشكل Q18 يوضح نظام راجع:",
+    options: [
+      { en: "Direct return", ar: "راجع مباشر" },
+      { en: "Reversed return", ar: "راجع معكوس" },
+      { en: "Reversed-direct return", ar: "معكوس-مباشر" },
+      { en: "None of the above", ar: "لا شيء مما سبق" },
+      { en: "Can't say", ar: "لا يمكن التحديد" }
+    ],
+    answer: 0,
+    note: "Direct return (راجع مباشر)."
+  },
+  {
+    id: 19, ch: "CH4",
+    en: "Figure Q19 shows a .......... water piping system (first unit supplied is last to return):",
+    ar: "الشكل Q19 يوضح نظام راجع:",
+    options: [
+      { en: "Direct return", ar: "راجع مباشر" },
+      { en: "Reversed return", ar: "راجع معكوس" },
+      { en: "Reversed-direct return", ar: "معكوس-مباشر" },
+      { en: "None of the above", ar: "لا شيء مما سبق" },
+      { en: "Can't say", ar: "لا يمكن التحديد" }
+    ],
+    answer: 1,
+    note: "Reversed return (راجع معكوس) لتحقيق توازن الأطوال."
+  },
+  {
+    id: 20, ch: "CH4",
+    en: "The expansion water tank is used with (Q20 in CH4):",
+    ar: "خزان التمدد المائي يُستخدم مع (Q20 في CH4):",
+    options: [
+      { en: "Open water system", ar: "النظام المفتوح" },
+      { en: "Closed water system", ar: "النظام المغلق" },
+      { en: "Cooling tower", ar: "برج التبريد" },
+      { en: "City water system", ar: "ماء المدينة" },
+      { en: "Can't say", ar: "لا يمكن التحديد" }
+    ],
+    answer: 1,
+    note: "سؤال مكرر في الملف."
+  },
+
+  // ================= CH5: Pumps (21 Questions) =================
+  {
+    id: 1, ch: "CH5",
+    en: "The system performance can be expressed in the form of the equation:",
+    ar: "يمكن التعبير عن أداء النظام بالمعادلة:",
+    options: [
+      { en: "Δp = R·Q²", ar: "Δp = R·Q²" },
+      { en: "Δp = R/Q²", ar: "Δp = R/Q²" },
+      { en: "Δp = Q²/R", ar: "Δp = Q²/R" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "Δp = R Q²."
+  },
+  {
+    id: 2, ch: "CH5",
+    en: "The pump selection data sheet contains information about:",
+    ar: "تحتوي ورقة بيانات اختيار المضخة على معلومات حول:",
+    options: [
+      { en: "The head (H)", ar: "الرفع / العلو (H)" },
+      { en: "The flow rates (Q)", ar: "معدلات التدفق (Q)" },
+      { en: "Both a & b", ar: "كلاهما (a و b)" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "أهم معلومتين لاختيار المضخة هما H و Q."
+  },
+  {
+    id: 3, ch: "CH5",
+    en: "The pump total pressure pt is:",
+    ar: "الضغط الكلي للمضخة pt يساوي:",
+    options: [
+      { en: "(ps - pdyn)", ar: "(ps - pdyn)" },
+      { en: "(pdyn - ps)", ar: "(pdyn - ps)" },
+      { en: "(ps + pdyn)", ar: "(ps + pdyn)" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "الضغط الكلي = الساكن + الديناميكي."
+  },
+  {
+    id: 4, ch: "CH5",
+    en: "For the liquid flow inside the pipe the dynamic pressure is:",
+    ar: "الضغط الديناميكي للسائل الجاري داخل الأنبوب هو:",
+    options: [
+      { en: "(1/2) ρ·C²", ar: "(1/2) ρ·C²" },
+      { en: "2 ρ·C²", ar: "2 ρ·C²" },
+      { en: "ρ / (2·C²)", ar: "ρ / (2·C²)" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "pdyn = ½ ρ C²."
+  },
+  {
+    id: 5, ch: "CH5",
+    en: "When calculating the flow pressure, the absolute pressure pabs is:",
+    ar: "الضغط المطلق pabs يساوي:",
+    options: [
+      { en: "(pg + pa)", ar: "(pg + pa)" },
+      { en: "(pg - pa)", ar: "(pg - pa)" },
+      { en: "(pg / pa)", ar: "(pg / pa)" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "الضغط المطلق = الضغط المقاس (gauge) + الضغط الجوي."
+  },
+  {
+    id: 6, ch: "CH5",
+    en: "The head of the pump H is calculated from the following formula:",
+    ar: "يُحسب علو/رفع المضخة H من الصيغة:",
+    options: [
+      { en: "Δpt · ρ · g", ar: "Δpt · ρ · g" },
+      { en: "Δpt / (ρ · g)", ar: "Δpt / (ρ · g)" },
+      { en: "(ρ · g) / Δpt", ar: "(ρ · g) / Δpt" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "H = Δpt / (ρ g)."
+  },
+  {
+    id: 7, ch: "CH5",
+    en: "The hydraulic power Phyd is the power transferred from the pump to the fluid and is calculated from:",
+    ar: "القدرة الهيدروليكية Phyd تُحسب من الصيغة:",
+    options: [
+      { en: "Δpt · Q", ar: "Δpt · Q" },
+      { en: "Δpt / Q", ar: "Δpt / Q" },
+      { en: "Q / Δpt", ar: "Q / Δpt" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "Phyd = Δpt × Q."
+  },
+  {
+    id: 8, ch: "CH5",
+    en: "The pump total efficiency (ηtot) is calculated from:",
+    ar: "الكفاءة الكلية للمضخة تُحسب من:",
+    options: [
+      { en: "Phyd / P", ar: "Phyd / P" },
+      { en: "Phyd · P", ar: "Phyd · P" },
+      { en: "P / Phyd", ar: "P / Phyd" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "الكفاءة = القدرة الخارجة (الهيدروليكية) / القدرة المجهزة."
+  },
+  {
+    id: 9, ch: "CH5",
+    en: "According to the pump laws the relationship between flowrates (Q2/Q1) with pump rotational velocity rpm is:",
+    ar: "حسب قوانين المضخات، العلاقة بين (Q2/Q1) والسرعة (rpm) هي:",
+    options: [
+      { en: "(rpm2/rpm1)", ar: "(rpm2/rpm1)" },
+      { en: "(rpm2/rpm1)²", ar: "(rpm2/rpm1)²" },
+      { en: "(rpm2/rpm1)³", ar: "(rpm2/rpm1)³" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "طردياً مع السرعة."
+  },
+  {
+    id: 10, ch: "CH5",
+    en: "According to the pump laws the relationship between flowrates (Q2/Q1) with the pump impeller diameter D is:",
+    ar: "حسب قوانين المضخات، العلاقة بين (Q2/Q1) وقطر الدافع D هي:",
+    options: [
+      { en: "(D2/D1)⁵", ar: "(D2/D1)⁵" },
+      { en: "(D2/D1)²", ar: "(D2/D1)²" },
+      { en: "(D2/D1)³", ar: "(D2/D1)³" },
+      { en: "None of above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "Q2/Q1 = (D2/D1)³."
+  },
+  {
+    id: 11, ch: "CH5",
+    en: "The basic information required to size a pump are:",
+    ar: "المعلومات الأساسية المطلوبة لتحجيم المضخة هي:",
+    options: [
+      { en: "The total mass flow rate required for the system", ar: "معدل التدفق الكتلي الكلي" },
+      { en: "The total pressure drop", ar: "هبوط الضغط الكلي" },
+      { en: "Both total mass flow rate and total pressure drop", ar: "معدل التدفق الكتلي وهبوط الضغط الكلي معاً" },
+      { en: "None of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "التدفق الكلي وهبوط الضغط الكلي."
+  },
+  {
+    id: 12, ch: "CH5",
+    en: "The centrifugal pump creates an .......... in pressure by transferring mechanical energy from the motor to the fluid.",
+    ar: "مضخة الطرد المركزي تُحدث ...... في الضغط:",
+    options: [
+      { en: "Increased and decreased", ar: "زيادة ونقصان" },
+      { en: "Increased", ar: "زيادة" },
+      { en: "Decreased", ar: "نقصان" },
+      { en: "None of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "زيادة في الضغط (Increased)."
+  },
+  {
+    id: 13, ch: "CH5",
+    en: "The basic information required to size a pump is:",
+    ar: "المعلومات الأساسية المطلوبة لتحجيم مضخة هي:",
+    options: [
+      { en: "The total mass flow rate required for the system.", ar: "معدل التدفق الكتلي الكلي" },
+      { en: "The total pressure drop (the index pressure drop)", ar: "هبوط الضغط الكلي" },
+      { en: "The type of liquid used", ar: "نوع السائل المستخدم" },
+      { en: "All of the above", ar: "جميع ما سبق" }
+    ],
+    answer: 3,
+    note: "جميعها ضرورية لتحجيم المضخة بدقة."
+  },
+  {
+    id: 14, ch: "CH5",
+    en: "The intersection of pump curve with system curve is called:",
+    ar: "تقاطع منحنى المضخة مع منحنى النظام يسمى:",
+    options: [
+      { en: "operating point", ar: "نقطة التشغيل" },
+      { en: "high discharge point", ar: "نقطة أقصى تصريف" },
+      { en: "high total pressure point", ar: "نقطة أقصى ضغط" },
+      { en: "none of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "operating point."
+  },
+  {
+    id: 15, ch: "CH5",
+    en: "The pumps are connected in parallel in order to:",
+    ar: "تُربط المضخات على التوازي لغرض:",
+    options: [
+      { en: "increase total pressure", ar: "زيادة الضغط الكلي" },
+      { en: "increase total pressure and water flow rate", ar: "زيادة الضغط والتدفق" },
+      { en: "Increase the water flow rate", ar: "زيادة معدل تدفق الماء" },
+      { en: "all of the above", ar: "جميع ما سبق" }
+    ],
+    answer: 2,
+    note: "الربط على التوازي يزيد التدفق Q."
+  },
+  {
+    id: 16, ch: "CH5",
+    en: "The pumps are connected in series in order to:",
+    ar: "تُربط المضخات على التوالي لغرض:",
+    options: [
+      { en: "increase water flow rate", ar: "زيادة معدل التدفق" },
+      { en: "Increase total pressure", ar: "زيادة الضغط الكلي (H)" },
+      { en: "increase total pressure and water flow rate", ar: "زيادة الضغط والتدفق" },
+      { en: "none of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 1,
+    note: "الربط على التوالي يزيد الضغط الكلي/الرفع."
+  },
+  {
+    id: 17, ch: "CH5",
+    en: "The pumps are used in order to:",
+    ar: "تُستخدم المضخات لغرض:",
+    options: [
+      { en: "circulate the water through the piping system", ar: "تدوير المياه داخل شبكة الأنابيب" },
+      { en: "overcome the resistance of the system", ar: "التغلب على مقاومة النظام" },
+      { en: "circulate water and overcome the resistance of system", ar: "تدوير المياه والتغلب على مقاومة النظام" },
+      { en: "none of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "كلا الوظيفتين معاً."
+  },
+  {
+    id: 18, ch: "CH5",
+    en: "Basic information required to size a pump for water system is:",
+    ar: "المعلومات الأساسية المطلوبة لتحجيم مضخة لنظام المياه (Q18):",
+    options: [
+      { en: "total mass flow rate", ar: "معدل التدفق الكلي" },
+      { en: "total pressure drop", ar: "هبوط الضغط الكلي" },
+      { en: "Both a and b", ar: "كلاهما (a و b)" },
+      { en: "none of the above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "كلاهما (a و b)."
+  },
+  {
+    id: 19, ch: "CH5",
+    en: "Absolute pressure is .......... atmospheric pressure plus gauge pressure:",
+    ar: "الضغط المطلق ...... الضغط الجوي مضافاً إليه الضغط المقاس:",
+    options: [
+      { en: "Equal to", ar: "يساوي" },
+      { en: "less than", ar: "أقل من" },
+      { en: "greater than", ar: "أكبر من" },
+      { en: "none of the above", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "Pabs = Patm + Pgauge."
+  },
+  {
+    id: 20, ch: "CH5",
+    en: "The pump selection data sheet contains information about (Q20):",
+    ar: "ورقة بيانات اختيار المضخة تحتوي على:",
+    options: [
+      { en: "The head (H)", ar: "الرفع (H)" },
+      { en: "The flow rates (Q)", ar: "معدلات التدفق (Q)" },
+      { en: "Both Q and H", ar: "كلاهما Q و H" },
+      { en: "Any one of these", ar: "أي منهما" },
+      { en: "None of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 2,
+    note: "Both Q and H."
+  },
+  {
+    id: 21, ch: "CH5",
+    en: "A system has a volume flow rate requirement of 2 lit/s with an index run of 100 Pa. Find the constant R in the system characteristic curve:",
+    ar: "نظام يتطلب تدفقاً 2 lit/s وهبوط ضغط 100 Pa، احسب الثابت R:",
+    options: [
+      { en: "25", ar: "25" },
+      { en: "43", ar: "43" },
+      { en: "20", ar: "20" },
+      { en: "18", ar: "18" },
+      { en: "None of these", ar: "لا شيء مما سبق" }
+    ],
+    answer: 0,
+    note: "R = Δp / Q² = 100 / 2² = 100 / 4 = 25."
+  },
+
+  // ================= CH6+CH7: Foods and cold store (13 Questions) =================
+  {
+    id: 1, ch: "CH6+7",
+    en: "The spoilage of food is due to:",
+    ar: "يعود تلف الأغذية إلى:",
+    options: [
+      { en: "desiccation", ar: "الجفاف" },
+      { en: "enzymes", ar: "الإنزيمات" },
+      { en: "micro-organisms", ar: "الكائنات الحية الدقيقة" },
+      { en: "all of these", ar: "جميع ما سبق" }
+    ],
+    answer: 3,
+    note: "جميع العوامل المذكورة تسبب فساد الأطعمة."
+  },
+  {
+    id: 2, ch: "CH6+7",
+    en: "The optimum temperature at which most enzymes act rapidly is about:",
+    ar: "درجة الحرارة المثلى التي تعمل عندها معظم الإنزيمات بسرعة هي حوالي:",
+    options: [
+      { en: "14°C", ar: "14°C" },
+      { en: "28°C", ar: "28°C" },
+      { en: "37°C", ar: "37°C" },
+      { en: "53°C", ar: "53°C" }
+    ],
+    answer: 2,
+    note: "37°C هي الدرجة المثلى لنشاط معظم الإنزيمات."
+  },
+  {
+    id: 3, ch: "CH6+7",
+    en: "The bacteria may be destroyed by:",
+    ar: "يمكن تدمير البكتيريا بواسطة:",
+    options: [
+      { en: "sunlight", ar: "أشعة الشمس" },
+      { en: "ultra-violet rays", ar: "الأشعة فوق البنفسجية" },
+      { en: "extreme heat", ar: "الحرارة الشديدة" },
+      { en: "all of these", ar: "جميع ما سبق" }
+    ],
+    answer: 3,
+    note: "كل هذه الوسائل تقضي على البكتيريا."
+  },
+  {
+    id: 4, ch: "CH6+7",
+    en: "All types of yeast will be destroyed when subjected to a temperature of:",
+    ar: "تُدمر جميع أنواع الخمائر عند تعريضها لدرجة حرارة:",
+    options: [
+      { en: "40°C", ar: "40°C" },
+      { en: "60°C", ar: "60°C" },
+      { en: "80°C", ar: "80°C" },
+      { en: "100°C", ar: "100°C" }
+    ],
+    answer: 3,
+    note: "100°C (أو الغليان) تدمر جميع أنواع الخمائر."
+  },
+  {
+    id: 5, ch: "CH6+7",
+    en: "The process of removing the moisture from the food product is called:",
+    ar: "عملية إزالة الرطوبة من المنتجات الغذائية تسمى:",
+    options: [
+      { en: "heat processing", ar: "المعالجة الحرارية" },
+      { en: "Dehydration", ar: "التجفيف (Dehydration)" },
+      { en: "canning", ar: "التعليب" },
+      { en: "pasteurization", ar: "البسترة" }
+    ],
+    answer: 1,
+    note: "التجفيف هو سحب الرطوبة لإيقاف نمو البكتيريا."
+  },
+  {
+    id: 6, ch: "CH6+7",
+    en: "The method generally used on large scale to protect milk against bacterial infection is:",
+    ar: "الطريقة المستخدمة على نطاق واسع لحماية الحليب من التلوث البكتيري هي:",
+    options: [
+      { en: "heat processing", ar: "المعالجة الحرارية" },
+      { en: "dehydration", ar: "التجفيف" },
+      { en: "canning", ar: "التعليب" },
+      { en: "Pasteurization", ar: "البسترة (Pasteurization)" }
+    ],
+    answer: 3,
+    note: "البسترة تحافظ على جودة الحليب وتقضي على البكتيريا الضارة."
+  },
+  {
+    id: 7, ch: "CH6+7",
+    en: "Freezing process has influence on thermal properties of food product due to significant amount of ...... in most foods:",
+    ar: "عملية التجميد تؤثر على الخواص الحرارية للغذاء بسبب وجود كمية كبيرة من:",
+    options: [
+      { en: "air", ar: "الهواء" },
+      { en: "Nitrogen", ar: "النيتروجين" },
+      { en: "Water", ar: "الماء" },
+      { en: "Carbon dioxide", ar: "ثاني أكسيد الكربون" }
+    ],
+    answer: 2,
+    note: "تغير حالة الماء من سائل إلى ثلج يغير الخواص الحرارية جذرياً."
+  },
+  {
+    id: 8, ch: "CH6+7",
+    en: "Microorganisms fall into .......... categories:",
+    ar: "تصنف الكائنات الحية الدقيقة إلى:",
+    options: [
+      { en: "Bacteria", ar: "البكتيريا" },
+      { en: "yeasts", ar: "الخمائر" },
+      { en: "molds and viruses", ar: "الأعفان والفيروسات" },
+      { en: "all of the above", ar: "جميع ما سبق" }
+    ],
+    answer: 3,
+    note: "تشمل البكتيريا، الخمائر، الأعفان والفيروسات."
+  },
+  {
+    id: 9, ch: "CH6+7",
+    en: "Bacteria, yeasts, and molds are widely distributed in:",
+    ar: "البكتيريا والخمائر والأعفان منتشرة على نطاق واسع في:",
+    options: [
+      { en: "Water", ar: "الماء" },
+      { en: "soil", ar: "التربة" },
+      { en: "air", ar: "الهواء" },
+      { en: "All the above and other sources", ar: "جميع ما سبق ومصادر أخرى" }
+    ],
+    answer: 3,
+    note: "موجودة في كل مكان (الماء والتربة والهواء)."
+  },
+  {
+    id: 10, ch: "CH6+7",
+    en: "Total cold store thermal load is the summation of heat gain for product and .......... sources:",
+    ar: "الحمل الحراري الكلي لمخزن التبريد هو مجموع كسب حرارة المنتج والمصادر:",
+    options: [
+      { en: "Internal", ar: "الداخلية" },
+      { en: "external", ar: "الخارجية" },
+      { en: "equipment", ar: "المعدات" },
+      { en: "all of the above", ar: "جميع ما سبق" }
+    ],
+    answer: 3,
+    note: "جميع الأحمال الداخلية والخارجية والمعدات والمنتج."
+  },
+  {
+    id: 11, ch: "CH6+7",
+    en: "Microorganisms fall into ...... (Q11):",
+    ar: "تصنف الكائنات الحية الدقيقة إلى (Q11):",
+    options: [
+      { en: "Categories, bacteria, yeasts, molds and viruses.", ar: "فئات: بكتيريا، خمائر، أعفان وفيروسات" },
+      { en: "Categories and bacteria", ar: "فئات وبكتيريا" },
+      { en: "Yeasts and molds", ar: "خمائر وأعفان" },
+      { en: "Categories, bacteria and yeasts", ar: "فئات، بكتيريا وخمائر" }
+    ],
+    answer: 0,
+    note: "بكتيريا، خمائر، أعفان وفيروسات."
+  },
+  {
+    id: 12, ch: "CH6+7",
+    en: "Traditional methods in food preservation are:",
+    ar: "الطرق التقليدية في حفظ الأغذية هي:",
+    options: [
+      { en: "Drying and salting", ar: "التجفيف والتمليح" },
+      { en: "Sugar and brine solution", ar: "محاليل السكر والملح" },
+      { en: "Cooling and freezing", ar: "التبريد والتجميد" },
+      { en: "All above", ar: "جميع ما سبق" }
+    ],
+    answer: 3,
+    note: "جميعها طرق حفظ تقليدية ومعروفة."
+  },
+  {
+    id: 13, ch: "CH6+7",
+    en: "Fresh fruits, and vegetables as apples, oranges, keep best at temperature:",
+    ar: "الفواكه والخضروات الطازجة كالتفاح والبرتقال تُحفظ بشكل أفضل عند درجة حرارة:",
+    options: [
+      { en: "Below freezing", ar: "تحت التجمد" },
+      { en: "Above freezing", ar: "فوق التجمد" },
+      { en: "At freezing", ar: "عند التجمد" },
+      { en: "20°C", ar: "20°C" }
+    ],
+    answer: 1,
+    note: "تُحفظ فوق درجة التجمد (Above freezing) حتى لا تتلف أنسجتها."
+  }
+];
+
+const originalOrder = quizData.map((_, i) => i);
+let displayOrder = [...originalOrder];
+let isShuffleEnabled = false;
+let currentFilter = 'ALL';
+const userAnswers = {};
+
+document.getElementById('total-count').textContent = quizData.length;
+document.getElementById('score-total').textContent = quizData.length;
+
+function getFilteredData() {
+  const ordered = displayOrder.map(idx => ({ q: quizData[idx], idx }));
+  if (currentFilter === 'ALL') return ordered;
+  return ordered.filter(item => item.q.ch === currentFilter);
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function toggleShuffle() {
+  isShuffleEnabled = document.getElementById('shuffle-checkbox').checked;
+  if (isShuffleEnabled) {
+    displayOrder = [...originalOrder];
+    shuffleArray(displayOrder);
+  } else {
+    displayOrder = [...originalOrder];
+  }
+  renderQuiz();
+}
+
+function shuffleNow() {
+  document.getElementById('shuffle-checkbox').checked = true;
+  isShuffleEnabled = true;
+  displayOrder = [...originalOrder];
+  shuffleArray(displayOrder);
+  renderQuiz();
+}
+
+function filterChapter(ch, btn) {
+  currentFilter = ch;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+
+  const filtered = getFilteredData();
+  const labels = ['A', 'B', 'C', 'D', 'E'];
+
+  filtered.forEach(({ q, idx: qIndex }) => {
+    const qEl = document.createElement('section');
+    qEl.className = 'question';
+    qEl.id = `q-${qIndex}`;
+
+    const answered = userAnswers.hasOwnProperty(qIndex);
+    const selectedOptIndex = userAnswers[qIndex];
+
+    const optionsHtml = q.options.map((opt, oIndex) => {
+      let cls = 'option';
+      let mark = '';
+      if (answered) {
+        if (oIndex === q.answer) {
+          cls += ' correct';
+          mark = '<span class="mark correct-mark">● إجابة صحيحة ✓</span>';
+        } else if (oIndex === selectedOptIndex && selectedOptIndex !== q.answer) {
+          cls += ' wrong';
+          mark = '<span class="mark wrong-mark">● إجابة خاطئة ✗</span>';
+        }
+      }
+      return `
+        <div class="${cls}" id="opt-${qIndex}-${oIndex}" onclick="selectOption(${qIndex}, ${oIndex})">
+          <div class="opt-en"><b>${labels[oIndex]}.</b> ${opt.en}</div>
+          <div class="opt-ar">${opt.ar}</div>
+          <div class="mark-container" id="mark-${qIndex}-${oIndex}">${mark}</div>
+        </div>
+      `;
+    }).join('');
+
+    let badgeClass = 'status-badge';
+    let badgeText = '';
+    if (answered) {
+      if (selectedOptIndex === q.answer) {
+        badgeClass += ' correct';
+        badgeText = 'صحيح';
+      } else {
+        badgeClass += ' wrong';
+        badgeText = 'خاطئ';
+      }
+    }
+
+    qEl.innerHTML = `
+      <div class="qhead">
+        <div>
+          <span class="ch-badge">${q.ch}</span>
+          <span> السؤال ${q.id}</span>
+        </div>
+        <span class="${badgeClass}" id="badge-${qIndex}">${badgeText}</span>
+      </div>
+      <div class="english">${q.en}</div>
+      <div class="arabic">${q.ar}</div>
+      <div class="options">${optionsHtml}</div>
+      <div class="note" id="note-${qIndex}" style="display:${answered ? 'block' : 'none'}"><b>ملاحظة / توضيح:</b> ${q.note}</div>
+    `;
+
+    container.appendChild(qEl);
+  });
+
+  updateScore();
+}
+
+function selectOption(qIndex, selectedOptIndex) {
+  userAnswers[qIndex] = selectedOptIndex;
+  const q = quizData[qIndex];
+  const correctOptIndex = q.answer;
+
+  const badge = document.getElementById(`badge-${qIndex}`);
+  const note = document.getElementById(`note-${qIndex}`);
+  note.style.display = 'block';
+
+  q.options.forEach((_, oIndex) => {
+    const optEl = document.getElementById(`opt-${qIndex}-${oIndex}`);
+    const markContainer = document.getElementById(`mark-${qIndex}-${oIndex}`);
+    
+    optEl.className = 'option';
+    markContainer.innerHTML = '';
+
+    if (oIndex === correctOptIndex) {
+      optEl.classList.add('correct');
+      markContainer.innerHTML = '<span class="mark correct-mark">● إجابة صحيحة ✓</span>';
+    }
+
+    if (selectedOptIndex !== correctOptIndex && oIndex === selectedOptIndex) {
+      optEl.classList.add('wrong');
+      markContainer.innerHTML = '<span class="mark wrong-mark">● إجابة خاطئة ✗</span>';
+    }
+  });
+
+  if (selectedOptIndex === correctOptIndex) {
+    badge.textContent = 'صحيح';
+    badge.className = 'status-badge correct';
+  } else {
+    badge.textContent = 'خاطئ';
+    badge.className = 'status-badge wrong';
+  }
+
+  updateScore();
+}
+
+function updateScore() {
+  let score = 0;
+  Object.keys(userAnswers).forEach(qIndex => {
+    if (userAnswers[qIndex] === quizData[qIndex].answer) {
+      score++;
+    }
+  });
+  document.getElementById('score').textContent = score;
+}
+
+function resetQuiz() {
+  for (let key in userAnswers) delete userAnswers[key];
+  document.getElementById('score').textContent = '0';
+  if (isShuffleEnabled) {
+    displayOrder = [...originalOrder];
+    shuffleArray(displayOrder);
+  } else {
+    displayOrder = [...originalOrder];
+  }
+  renderQuiz();
+}
+
+// Initial render
+renderQuiz();
+</script>
+</body>
+</html>
